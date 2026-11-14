@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 
 
+## [2026.11.3] (2026-11-13)
+
+### Added
+
+- **"Sincronizar": Quick Connect para quien ya tiene cuenta activa.** Hasta
+  ahora el selector de dispositivo (Smart TV con codigo, celular, navegador)
+  solo se alcanzaba al canjear una invitacion, porque la ruta de Quick Connect
+  toma la cuenta de la sesion que crea ese canje (y debe seguir asi: con la API
+  key de admin, una cuenta elegida por la peticion entregaria la de otro). Un
+  miembro que queria conectar otra TV no tenia camino. Ahora la tienda valida su
+  contrasena y pide `POST /api/users/<id>/sync-handoff`, que responde 409 si la
+  membresia esta deshabilitada o vencida (verify-credentials dice valid=true a
+  una cuenta vencida a proposito, para renovar, asi que no puede ser la puerta).
+  El enlace `/sync/<token>` sirve una vez y dura 2 minutos; solo se guarda el
+  SHA-256 del token y se gasta con un UPDATE condicional. Abre una sesion de
+  sincronizacion de 30 minutos que alcanza Quick Connect y nada mas del
+  asistente. Tabla nueva `sync_handoff` (migracion `20261113_sync_handoff`).
+
 ## [2026.11.2] (2026-11-05)
 
 ### Changed

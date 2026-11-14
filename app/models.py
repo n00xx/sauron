@@ -804,6 +804,33 @@ class PasswordResetToken(db.Model):
         return expires_aware > now
 
 
+class SyncHandoff(db.Model):
+    """One-time link from the storefront's "Sincronizar" into Quick Connect.
+
+    The storefront proves the member's password, then mints one of these
+    through the API; the browser spends it at ``/sync/<token>``. Only the
+    SHA-256 of the token is stored, so a copy of this table cannot be replayed.
+    Single use is enforced by a conditional UPDATE on ``used_at`` (see
+    app/services/sync_handoff.py), which holds across workers.
+
+    Times are naive UTC, like ``User.expires``.
+    """
+
+    __tablename__ = "sync_handoff"
+
+    id = db.Column(db.Integer, primary_key=True)
+    token_hash = db.Column(db.String(64), nullable=False, unique=True)
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("user.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    created_at = db.Column(db.DateTime, nullable=False)
+    expires_at = db.Column(db.DateTime, nullable=False)
+    used_at = db.Column(db.DateTime, nullable=True)
+
+
 class ExpiredUser(db.Model):
     """Track users that have been deleted due to expiry for monitoring and restoration."""
 

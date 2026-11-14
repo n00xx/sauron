@@ -15,6 +15,7 @@ from flask import (
     url_for,
 )
 from flask_babel import gettext as _
+from markupsafe import Markup
 
 from app.extensions import db, limiter, scaled_limit
 from app.models import Invitation, MediaServer, Settings, User
@@ -641,6 +642,85 @@ def image_proxy():
         return Response(status=502)
     except Exception:
         return Response(status=502)
+
+
+# ─── Sincronizar: Quick Connect for members who are already set up ─────────
+@public_bp.route("/sync/<token>")
+@limiter.limit(scaled_limit("20 per minute"))
+def sync_start(token):
+    """Spend a storefront handoff and open a short Quick Connect session.
+
+    Redirects straight to ``/sync`` so the token leaves the address bar (and
+    the history entry) at once, and sends no Referer anywhere from here.
+    """
+    from app.services.sync_handoff import (
+        SYNC_RETRY_URL,
+        SYNC_SESSION_TTL_SECONDS,
+        consume_handoff,
+    )
+    from app.services.wizard_identity import remember_sync_user
+
+    user = consume_handoff(token)
+    if user is None:
+        response = current_app.make_response(
+            (
+                render_template(
+                    "sync.html", state="link_expired", retry_url=SYNC_RETRY_URL
+                ),
+                410,
+            )
+        )
+    else:
+        remember_sync_user(user.id, SYNC_SESSION_TTL_SECONDS)
+        response = redirect(url_for("public.sync_page"))
+
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@public_bp.route("/sync")
+def sync_page():
+    """The device picker from the onboarding wizard, for a live sync session."""
+    from app.services.sync_handoff import SYNC_RETRY_URL, is_membership_active
+    from app.services.wizard_identity import current_sync_user
+    from app.services.wizard_widgets import PUBLIC_SERVER_ADDRESS, WIDGET_REGISTRY
+
+    user = current_sync_user("jellyfin")
+    if user is None:
+        return (
+            render_template("sync.html", state="no_session", retry_url=SYNC_RETRY_URL),
+            403,
+        )
+    if not is_membership_active(user):
+        from app.services.expiry import RENEWAL_URL
+
+        return (
+            render_template("sync.html", state="inactive", renewal_url=RENEWAL_URL),
+            403,
+        )
+
+    server = user.server
+    widget_html = WIDGET_REGISTRY["quick_connect"].render(
+        "jellyfin",
+        {
+            "external_url": server.external_url or PUBLIC_SERVER_ADDRESS,
+            "server_name": server.name or "",
+            "server_id": server.id,
+        },
+    )
+    # The widget renders its own Jinja template (autoescaped), so its output
+    # is trusted markup, exactly as the wizard steps embed it.
+    response = current_app.make_response(
+        render_template(
+            "sync.html",
+            state="ready",
+            username=user.username,
+            widget_html=Markup(widget_html),  # noqa: S704  # rendered by our autoescaped template
+        )
+    )
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 # ─── Password Reset ──────────────────────────────────────────────────────────

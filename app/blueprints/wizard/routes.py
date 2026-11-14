@@ -27,11 +27,16 @@ from app.models import (
     WizardBundleStep,
     WizardStep,
 )
-from app.services.expiry import RENEWAL_URL, get_expiry_status
+from app.services.expiry import RENEWAL_URL
 from app.services.invite_code_manager import InviteCodeManager
 from app.services.media.service import get_client_for_media_server
 from app.services.ombi_client import run_all_importers
-from app.services.wizard_identity import current_wizard_user
+from app.services.sync_handoff import SYNC_RETRY_URL, is_membership_active
+from app.services.wizard_identity import (
+    SYNC_USER_KEY,
+    current_sync_user,
+    current_wizard_user,
+)
 
 wizard_bp = Blueprint("wizard", __name__, url_prefix="/wizard")
 BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent / "wizard_steps"
@@ -57,6 +62,14 @@ def restrict_wizard():
 
     # Enforce ACL: allow only authenticated users or invited sessions
     if current_user.is_authenticated:
+        return None
+
+    # A "Sincronizar" session (see app/services/sync_handoff.py) reaches
+    # Quick Connect and nothing else in the wizard. Let it through even when it
+    # has expired: the route itself fails closed and answers with a fragment
+    # the member can read, where a redirect here would be followed by HTMX and
+    # paint the home page inside the result box.
+    if request.endpoint == "wizard.quick_connect" and session.get(SYNC_USER_KEY):
         return None
 
     if request.endpoint and "pre_wizard" in request.endpoint:
@@ -916,13 +929,22 @@ def quick_connect():
     Referer merely contains "/j/", which the client controls, so "got this far"
     is not proof of anything. Only the server-set account id is.
     """
-    user = current_wizard_user("jellyfin")
+    # A browser that went through "Sincronizar" answers ONLY to that, even
+    # once it has expired: falling back to the wizard account would, on a
+    # shared phone, authorise one person's TV against whoever redeemed an
+    # invitation in this browser before. Both come from server-set session
+    # state only.
+    synced = bool(session.get(SYNC_USER_KEY))
+    user = current_sync_user("jellyfin") if synced else current_wizard_user("jellyfin")
     if user is None:
         # No account recorded for this session: either it predates this
-        # bookkeeping or the caller never created one. Nothing to authorise.
+        # bookkeeping, the caller never created one, or a sync session ran out.
+        # Nothing to authorise.
         return (
             render_template(
-                "wizard/widgets/quick_connect_result.html", state="no_session"
+                "wizard/widgets/quick_connect_result.html",
+                state="no_session",
+                retry_url=SYNC_RETRY_URL if synced else None,
             ),
             403,
         )
@@ -936,7 +958,7 @@ def quick_connect():
     # 403 — the two login paths disagree.) Without this guard the wizard would
     # cheerfully report "Connected!" for a television that can then load
     # nothing, which reads as a broken product rather than a lapsed membership.
-    if user.is_disabled or get_expiry_status(user.expires) == "expired":
+    if not is_membership_active(user):
         return (
             render_template(
                 "wizard/widgets/quick_connect_result.html",

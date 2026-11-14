@@ -577,6 +577,71 @@ class UserRenewalScreenResource(Resource):
         return {"moved": outcome == "moved", "diagnosis": diagnosis}
 
 
+def _accepted(response) -> bool:
+    """Limiter ``deduct_when``: charge only requests that were accepted."""
+    return response.status_code == 200
+
+
+def _sync_handoff_rate_key() -> str:
+    """Per-account bucket: every call comes from the storefront's few IPs, so
+    the default per-IP key would be one bucket shared by every member."""
+    return f"synchandoff:{(request.view_args or {}).get('user_id')}"
+
+
+@users_ns.route("/<int:user_id>/sync-handoff")
+class UserSyncHandoffResource(Resource):
+    """Mint a one-time link into Quick Connect for an ACTIVE member.
+
+    The storefront calls this right after verify-credentials accepted the
+    member's password, and sends the browser to ``path``. It is the only
+    place "Sincronizar" checks that the membership is active —
+    verify-credentials answers valid=true for a lapsed account on purpose,
+    because renewal needs that.
+    """
+
+    # Class-level for the reason given on UserVerifyCredentialsResource.
+    # `deduct_when`: the limiter runs BEFORE @require_api_key, and user ids are
+    # small sequential integers, so without it keyless requests could spend
+    # every member's allowance and lock them all out of Sincronizar.
+    decorators: ClassVar[list] = [
+        limiter.limit(
+            scaled_limit("20 per hour"),
+            key_func=_sync_handoff_rate_key,
+            deduct_when=_accepted,
+        ),
+    ]
+
+    @api.doc("create_sync_handoff", security="apikey")
+    @api.response(200, "Handoff minted: {path, expires_in}")
+    @api.response(401, "Invalid or missing API key", error_model)
+    @api.response(404, "User not found", error_model)
+    @api.response(
+        409, "Membership inactive or server without Quick Connect", error_model
+    )
+    @require_api_key
+    def post(self, user_id):
+        """Create a single-use /sync link for one member."""
+        from app.services.sync_handoff import (
+            HANDOFF_TTL_SECONDS,
+            create_handoff,
+            is_membership_active,
+            supports_quick_connect,
+        )
+
+        user = db.session.get(User, user_id)
+        if not user:
+            abort(404, error="User not found")
+            return None
+
+        if not supports_quick_connect(user):
+            return {"error": "Not a Jellyfin account", "reason": "unsupported"}, 409
+        if not is_membership_active(user):
+            return {"error": "Membership is not active", "reason": "inactive"}, 409
+
+        token = create_handoff(user)
+        return {"path": f"/sync/{token}", "expires_in": HANDOFF_TTL_SECONDS}
+
+
 @users_ns.route("/<int:user_id>/extend")
 class UserExtendResource(Resource):
     @api.doc("extend_user_expiry", security="apikey")
@@ -915,11 +980,6 @@ class UserVerifyCredentialsResource(Resource):
 
         logger.info("API: credential check passed for user %s", user_id)
         return {"valid": True, "user_id": user_id}
-
-
-def _accepted(response) -> bool:
-    """Limiter ``deduct_when``: charge only requests that were accepted."""
-    return response.status_code == 200
 
 
 def _password_reset_rate_key() -> str:

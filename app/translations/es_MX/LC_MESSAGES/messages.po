@@ -638,3 +638,25 @@ msgstr "Tip: Guarda este mensaje en tu WhatsApp para tener tus datos de acceso d
 
 msgid "That way you can enjoy Neexy with no hassle!"
 msgstr "¡Así podrás disfrutar de Neexy sin complicaciones!"
+
+# ─── Sincronizar (/sync): connect another device from neexy.net ─────────────
+msgid "Connect another device"
+msgstr "Conecta otro dispositivo"
+
+msgid "Account: %(username)s"
+msgstr "Cuenta: %(username)s"
+
+msgid "Pick the device you want to add. Smart TVs connect with a code, no password needed."
+msgstr "Elige el dispositivo que quieres agregar. Las Smart TV se conectan con un código, sin escribir tu contraseña."
+
+msgid "This link already expired"
+msgstr "Este enlace ya venció"
+
+msgid "For your security each link works once and only for a couple of minutes. Validate your account again to continue."
+msgstr "Por tu seguridad, cada enlace funciona una sola vez y solo por un par de minutos. Valida tu cuenta otra vez para continuar."
+
+msgid "For your security the connection closes after a while. Validate your account again to keep connecting devices."
+msgstr "Por tu seguridad, la conexión se cierra después de un rato. Valida tu cuenta otra vez para seguir conectando dispositivos."
+
+msgid "Validate my account again"
+msgstr "Validar mi cuenta otra vez"

@@ -435,6 +435,9 @@ _SPANISH_GUEST_ENDPOINTS = frozenset(
         "wizard.quick_connect",
         "wizard.bundle_view",
         "wizard.combo",
+        # "Sincronizar": a member connecting another device from neexy.net.
+        "public.sync_start",
+        "public.sync_page",
         # The preview routes. They are how an admin actually checks a step, so
         # showing English there defeats the point of translating the step at all.
         #

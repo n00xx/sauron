@@ -60,8 +60,18 @@
   <div>
     <p class="text-sm font-semibold text-gray-900 dark:text-gray-100">{{ _('Your session expired') }}</p>
     <p class="mt-0.5 text-sm text-gray-700 dark:text-gray-300">
+      {% if retry_url %}
+      {{ _('For your security the connection closes after a while. Validate your account again to keep connecting devices.') }}
+      {% else %}
       {{ _('Sign in on your device with your username and password instead, or reopen the link you were sent.') }}
+      {% endif %}
     </p>
+    {% if retry_url %}
+    <a href="{{ retry_url }}"
+       class="mt-3 inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow hover:bg-primary_hover focus:outline-none focus:ring-4 focus:ring-primary/40">
+      {{ _('Validate my account again') }}
+    </a>
+    {% endif %}
   </div>
 </div>
 

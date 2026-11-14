@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{# "Sincronizar": the onboarding wizard's device picker for a member who is
+   already set up and proved their password on neexy.net. Reached only through
+   /sync/<token> (see app/services/sync_handoff.py).
+
+   Extends base.html for the X-CSRFToken header it puts on <body>: the Quick
+   Connect form posts over HTMX and has no hidden token of its own. #}
+{% block title %}
+  {{ _("Connect another device") }}
+{% endblock title %}
+{% block main %}
+  <section class="min-h-screen bg-gray-50 py-8 dark:bg-gray-900">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6">
+      <div class="rounded-2xl bg-white p-6 shadow dark:border dark:border-gray-700 dark:bg-gray-800 sm:p-8">
+        {% if state == "ready" %}
+          <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+            📲 {{ _("Connect another device") }}
+          </h1>
+          <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            {{ _("Account: %(username)s", username=username) }}
+          </p>
+          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            {{ _("Pick the device you want to add. Smart TVs connect with a code, no password needed.") }}
+          </p>
+          {{ widget_html }}
+        {% elif state == "inactive" %}
+          <h1 class="text-xl font-bold text-gray-900 dark:text-white">🔑 {{ _("Your membership is not active") }}</h1>
+          <p class="mt-2 text-sm text-gray-700 dark:text-gray-300">
+            {{ _("Renew it and you can connect your devices again right away.") }}
+          </p>
+          <a href="{{ renewal_url }}"
+             class="mt-5 inline-flex items-center justify-center rounded-lg bg-primary px-5 py-3 text-base font-semibold text-white shadow hover:bg-primary_hover focus:outline-none focus:ring-4 focus:ring-primary/40">
+            {{ _("Renew my membership") }}
+          </a>
+        {% else %}
+          {# link_expired: the handoff was spent, unknown or too old.
+             no_session: /sync opened without one, or it ran out. #}
+          <h1 class="text-xl font-bold text-gray-900 dark:text-white">
+            🔒
+            {% if state == "link_expired" %}
+              {{ _("This link already expired") }}
+            {% else %}
+              {{ _("Your session expired") }}
+            {% endif %}
+          </h1>
+          <p class="mt-2 text-sm text-gray-700 dark:text-gray-300">
+            {{ _("For your security each link works once and only for a couple of minutes. Validate your account again to continue.") }}
+          </p>
+          <a href="{{ retry_url }}"
+             class="mt-5 inline-flex items-center justify-center rounded-lg bg-primary px-5 py-3 text-base font-semibold text-white shadow hover:bg-primary_hover focus:outline-none focus:ring-4 focus:ring-primary/40">
+            {{ _("Validate my account again") }}
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endblock main %}
