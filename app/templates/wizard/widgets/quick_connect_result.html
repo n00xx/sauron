@@ -12,6 +12,16 @@
     <p class="mt-0.5 text-sm text-green-800 dark:text-green-300">
       {{ _('Look at your device — it is signing in on its own. You will not need to do this again on it.') }}
     </p>
+    {# The code box above has just emptied itself (hx-on::after-request in
+       quick_connect.html). Say why, so the next device is the obvious step. #}
+    <p class="mt-2 text-sm font-semibold text-green-900 dark:text-green-200">
+      📺 {{ _('Another device? Open Quick Connect on it and type its new code above.') }}
+    </p>
+    {% if connected_count %}
+    <p class="mt-1 text-xs text-green-800 dark:text-green-300">
+      {{ _('Devices connected in this session: %(count)s', count=connected_count) }}
+    </p>
+    {% endif %}
   </div>
 </div>
 

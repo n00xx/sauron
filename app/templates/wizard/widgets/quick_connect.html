@@ -134,11 +134,17 @@
           <strong class="font-semibold text-gray-900 dark:text-gray-100">{{ _('Connect') }}</strong>.
         </p>
 
+        {# After a success the box empties itself so the next device's code
+           goes into a clean field; the result fragment says so. Keyed on the
+           X-QC-Connected header, not on any 200: an invalid code also answers
+           200 and has to stay in the box to be corrected. No focus() on
+           purpose: on a phone it would pop the keyboard over the message. #}
         <form class="mt-3"
               hx-post="{{ url_for('wizard.quick_connect') }}"
               hx-target="#qc-result"
               hx-swap="innerHTML"
-              hx-disabled-elt="find button[type='submit']">
+              hx-disabled-elt="find button[type='submit']"
+              hx-on::after-request="if (event.detail.xhr && event.detail.xhr.getResponseHeader('X-QC-Connected')) { this.reset(); }">
           <div class="flex flex-col gap-2 sm:flex-row">
             <input type="text"
                    name="code"

@@ -660,3 +660,10 @@ msgstr "Por tu seguridad, la conexión se cierra después de un rato. Valida tu 
 
 msgid "Validate my account again"
 msgstr "Validar mi cuenta otra vez"
+
+# ─── Quick Connect: the next device after a success ─────────────────────────
+msgid "Another device? Open Quick Connect on it and type its new code above."
+msgstr "¿Tienes otro dispositivo? Abre Quick Connect en él y escribe su código nuevo arriba."
+
+msgid "Devices connected in this session: %(count)s"
+msgstr "Dispositivos conectados en esta sesión: %(count)s"

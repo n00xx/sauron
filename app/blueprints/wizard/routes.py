@@ -905,6 +905,27 @@ def complete():
     return resp
 
 
+QC_CONNECTED_HEADER = "X-QC-Connected"
+
+# ``{str(local User.id): devices connected}`` for this browser session.
+_QC_CONNECTED_KEY = "qc_connected"
+
+
+def _count_connected_device(user_id: int) -> int:
+    """Count one more device connected to *user_id* in this session.
+
+    Per account, so a browser that later syncs a different account starts
+    again at 1. Display only: it says "you can keep going", it limits nothing.
+    Rebinds the dict because Flask only notices top-level session writes.
+    """
+    counts = dict(session.get(_QC_CONNECTED_KEY) or {})
+    key = str(user_id)
+    current = counts.get(key)
+    counts[key] = (current if isinstance(current, int) else 0) + 1
+    session[_QC_CONNECTED_KEY] = counts
+    return counts[key]
+
+
 @wizard_bp.route("/quick-connect", methods=["POST"])
 @limiter.limit(scaled_limit("10 per minute"))
 def quick_connect():
@@ -994,7 +1015,18 @@ def quick_connect():
         current_app.logger.info(
             "Quick Connect authorised for user %s on server %s", user.id, server.id
         )
-        return render_template("wizard/widgets/quick_connect_result.html", state="ok")
+        response = current_app.make_response(
+            render_template(
+                "wizard/widgets/quick_connect_result.html",
+                state="ok",
+                connected_count=_count_connected_device(user.id),
+            )
+        )
+        # Tells the form to empty its code box for the next device. A header
+        # rather than "any 200": an invalid code also answers 200, and that
+        # one must stay in the box so it can be corrected.
+        response.headers[QC_CONNECTED_HEADER] = "1"
+        return response
 
     return render_template(
         "wizard/widgets/quick_connect_result.html",

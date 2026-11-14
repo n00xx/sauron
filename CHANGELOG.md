@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 
 
+## [2026.11.4] (2026-11-13)
+
+### Changed
+
+- **Despues de "¡Conectado!" queda claro como conectar el siguiente
+  dispositivo.** Un miembro real pregunto si tenia que borrar el codigo y
+  escribir el nuevo: el codigo viejo se quedaba en la caja y nada decia que
+  podia seguir. Ahora la caja se vacia sola tras un exito (cabecera
+  `X-QC-Connected`; un codigo invalido sigue en la caja para corregirlo), el
+  mensaje invita a escribir el codigo del otro dispositivo y un contador dice
+  cuantos se conectaron en la sesion. Aplica al asistente y a "Sincronizar".
+
 ## [2026.11.3] (2026-11-13)
 
 ### Added
