@@ -40,6 +40,7 @@ import requests
 import structlog
 
 from app.extensions import db
+from app.local_time import format_local, local_day_start_utc, local_month_start_utc
 from app.models import ResendEmail, Settings, User
 
 if TYPE_CHECKING:
@@ -635,7 +636,7 @@ def send_password_reset_email(
         )
 
     reset_url = f"{base}/reset/{token.code}"
-    expires_at = token.expires_at.strftime("%Y-%m-%d %H:%M UTC")
+    expires_at = format_local(token.expires_at)
     html, text = _reset_email_bodies(user.username, reset_url, expires_at)
 
     return send_email(
@@ -709,7 +710,7 @@ def send_test_email(to_address: str) -> SendResult:
             ),
         )
 
-    sent_at = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
+    sent_at = format_local(datetime.now(UTC))
     html = f"""\
 <!doctype html>
 <html>
@@ -755,9 +756,9 @@ def quota_usage() -> dict[str, int]:
     monthly window follows the billing cycle. Close enough to warn on; the
     authoritative answer is the 429.
     """
-    now = datetime.now(UTC)
-    day_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
-    month_start = day_start.replace(day=1)
+    # Calendar day and month as Monterrey counts them, compared in UTC.
+    day_start = local_day_start_utc()
+    month_start = local_month_start_utc()
 
     sent = ResendEmail.query.filter(ResendEmail.status == STATUS_SENT)
     return {

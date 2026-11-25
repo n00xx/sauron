@@ -113,7 +113,7 @@
                   {{ f.customer_email or f.charge_id or f.object_id }}
                 </p>
                 <p class="text-xs text-gray-500 dark:text-gray-400">
-                  {{ f.dispute_reason or _("fraud warning") }} · {{ f.created_at_stripe.strftime('%Y-%m-%d %H:%M') if f.created_at_stripe }}
+                  {{ f.dispute_reason or _("fraud warning") }} · {{ f.created_at_stripe|local_datetime(empty='') }}
                 </p>
               </li>
             {% endfor %}
@@ -302,7 +302,7 @@
             {{ _("Syncing…") }}
           </span>
           <span class="text-xs text-gray-500 dark:text-gray-400">
-            {% if last_sync %}{{ _("Last sync:") }} {{ last_sync[:16].replace('T', ' ') }} UTC{% else %}{{ _("Never synced") }}{% endif %}
+            {% if last_sync %}{{ _("Last sync:") }} {{ last_sync|local_datetime }}{% else %}{{ _("Never synced") }}{% endif %}
           </span>
         </div>
 

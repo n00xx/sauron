@@ -16,6 +16,7 @@ try:
 except ImportError:  # pragma: no cover - during unit tests
     db = None  # type: ignore
 
+from app.local_time import local_now, sqlite_offset_modifier, to_local
 from app.models import ActivitySession
 
 
@@ -273,39 +274,43 @@ class ActivityAnalyticsService:
                 .all()
             )
 
+            # Group on the Monterrey wall clock, not the stored UTC value:
+            # otherwise an 8 PM session lands on tomorrow's bar and hour 2.
+            local_started = func.datetime(
+                ActivitySession.started_at, sqlite_offset_modifier()
+            )
+
             time_series = (
                 apply_filters(
                     db.session.query(
-                        func.date(ActivitySession.started_at).label("date"),
+                        func.date(local_started).label("date"),
                         func.count(ActivitySession.id).label("count"),
                     )
                 )
-                .group_by(func.date(ActivitySession.started_at))
-                .order_by(func.date(ActivitySession.started_at))
+                .group_by(func.date(local_started))
+                .order_by(func.date(local_started))
                 .all()
             )
 
             hourly_distribution = (
                 apply_filters(
                     db.session.query(
-                        extract("hour", ActivitySession.started_at).label("hour"),
+                        extract("hour", local_started).label("hour"),
                         func.count(ActivitySession.id).label("count"),
                     )
                 )
-                .group_by(extract("hour", ActivitySession.started_at))
+                .group_by(extract("hour", local_started))
                 .all()
             )
 
             weekday_distribution = (
                 apply_filters(
                     db.session.query(
-                        func.strftime("%w", ActivitySession.started_at).label(
-                            "weekday"
-                        ),
+                        func.strftime("%w", local_started).label("weekday"),
                         func.count(ActivitySession.id).label("count"),
                     )
                 )
-                .group_by(func.strftime("%w", ActivitySession.started_at))
+                .group_by(func.strftime("%w", local_started))
                 .all()
             )
 
@@ -336,8 +341,8 @@ class ActivityAnalyticsService:
             dates: list[str] = []
             counts: list[int] = []
             if start_date:
-                current_date = start_date.date()
-                end_date = datetime.now(UTC).date()
+                current_date = to_local(start_date).date()
+                end_date = local_now().date()
 
                 date_counts = {}
                 for row in time_series:

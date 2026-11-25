@@ -760,12 +760,13 @@ class UserExtendResource(Resource):
             # After the commit, and best-effort — a notification agent that is
             # down must not turn a renewal the buyer paid for into a 500.
             try:
+                from app.local_time import format_local
                 from app.services.notifications import notify
 
                 notify(
                     "Membership renewed",
                     f"{user.username} renewed for {days} more days "
-                    f"(now expires {new_expiry.date().isoformat()})"
+                    f"(now expires {format_local(new_expiry)})"
                     + (" and was reactivated." if reactivated else "."),
                     tags="tada",
                     event_type="user_renewed",

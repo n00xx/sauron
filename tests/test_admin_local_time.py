@@ -1,4 +1,4 @@
-"""The admin panel shows and accepts user expiries in the server's timezone.
+"""The admin panel shows and accepts user expiries in Monterrey time.
 
 Expiries are stored as naive UTC and the scheduler compares them in UTC, which
 is right. The panel was not: the Users page printed the stored value as is, so
@@ -33,9 +33,9 @@ CREATED_UTC = datetime.datetime(2026, 9, 3, 2, 16, tzinfo=datetime.UTC).replace(
 )
 
 
-@pytest.fixture(autouse=True)
-def _monterrey(monkeypatch):
-    monkeypatch.setattr(jinja_filters, "_LOCAL_TIMEZONE", MONTERREY)
+def test_monterrey_is_the_default_without_any_tz_setting():
+    # No fixture patches the zone: Monterrey must be what the app picks by itself.
+    assert jinja_filters.local_tz() == MONTERREY
 
 
 @pytest.fixture

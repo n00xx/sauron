@@ -27,7 +27,7 @@
       {# ── Facts from Stripe ── #}
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
         {% set facts = [
-          (_("When (UTC)"), event.created_at_stripe.strftime('%Y-%m-%d %H:%M') if event.created_at_stripe else '-'),
+          (_("When"), event.created_at_stripe|local_datetime),
           (_("Mode"), _("Live") if event.livemode else _("Test")),
           (_("Amount"), ("%.2f"|format(event.amount / 100)) ~ ' ' ~ (event.currency or '')|upper if event.amount is not none else '-'),
           (_("Status"), event.status or '-'),
@@ -56,7 +56,7 @@
           <p class="text-sm font-medium text-gray-900 dark:text-white mb-2">{{ _("Dispute") }}</p>
           <div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs">
             <div><span class="text-gray-500 dark:text-gray-400">{{ _("Reason") }}:</span> {{ event.dispute_reason or '-' }}</div>
-            <div><span class="text-gray-500 dark:text-gray-400">{{ _("Due by") }}:</span> {{ event.dispute_due_by.strftime('%Y-%m-%d %H:%M') if event.dispute_due_by else '-' }}</div>
+            <div><span class="text-gray-500 dark:text-gray-400">{{ _("Due by") }}:</span> {{ event.dispute_due_by|local_datetime }}</div>
             <div><span class="text-gray-500 dark:text-gray-400">{{ _("Network code") }}:</span> {{ event.network_reason_code or '-' }}</div>
           </div>
           {# Stripe's verdict, never our inference from the reason code. 10.4 is
@@ -103,11 +103,11 @@
               </div>
               <div>
                 <p class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ _("First access") }}</p>
-                <p class="text-gray-900 dark:text-white text-xs">{{ packet.first_access.strftime('%Y-%m-%d %H:%M') if packet.first_access else '-' }}</p>
+                <p class="text-gray-900 dark:text-white text-xs">{{ packet.first_access|local_datetime }}</p>
               </div>
               <div>
                 <p class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ _("Last access") }}</p>
-                <p class="text-gray-900 dark:text-white text-xs">{{ packet.last_access.strftime('%Y-%m-%d %H:%M') if packet.last_access else '-' }}</p>
+                <p class="text-gray-900 dark:text-white text-xs">{{ packet.last_access|local_datetime }}</p>
               </div>
             </div>
 

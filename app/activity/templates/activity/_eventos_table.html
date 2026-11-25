@@ -29,7 +29,7 @@
           {% for e in events %}
             <tr class="border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/40">
               <td class="px-4 py-3 whitespace-nowrap">
-                {{ e.created_at_stripe.strftime('%Y-%m-%d %H:%M') if e.created_at_stripe else '-' }}
+                {{ e.created_at_stripe|local_datetime }}
                 {% if not e.livemode %}
                   <span class="ml-1 text-[10px] font-semibold px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-200">{{ _("TEST") }}</span>
                 {% endif %}

@@ -30,6 +30,7 @@ import requests
 import structlog
 
 from app.extensions import db
+from app.local_time import format_local
 from app.models import (
     ActivitySession,
     ActivitySnapshot,
@@ -472,11 +473,7 @@ def _fmt_duration(duration_ms: int | None) -> str:
 
 
 def _fmt_dt(value: datetime | None) -> str:
-    if value is None:
-        return "-"
-    if value.tzinfo is None:
-        value = value.replace(tzinfo=UTC)
-    return value.strftime("%Y-%m-%d %H:%M UTC")
+    return format_local(value)
 
 
 # Events that mark the moment money actually arrived, best anchor first.
@@ -995,7 +992,7 @@ def _dispute_alert_body(
         lines.append(f"{head}. Reason: {event.dispute_reason or 'unspecified'}.")
         if event.dispute_due_by:
             lines.append(
-                f"Evidence is due by {event.dispute_due_by:%Y-%m-%d %H:%M} UTC. "
+                f"Evidence is due by {format_local(event.dispute_due_by)}. "
                 "An unanswered dispute is a lost dispute."
             )
         eligibility = ce3_eligibility(event)

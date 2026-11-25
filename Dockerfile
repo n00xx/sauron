@@ -78,6 +78,9 @@ ENV APP_VERSION=${APP_VERSION}
 
 # Set Flask environment to production
 ENV FLASK_ENV=production
+# Monterrey for logs and the container clock; the app itself uses APP_TIMEZONE
+# (default America/Monterrey) regardless of TZ.
+ENV TZ=America/Monterrey
 
 # Healthcheck: curl to localhost:${PORT:-5690}/health
 # Increased start-period to 60s to account for:

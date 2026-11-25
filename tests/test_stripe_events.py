@@ -681,7 +681,7 @@ class TestEvidence:
             db.session.commit()
 
             log = sev.build_access_activity_log(event)
-            assert "Payment received: 2026-08-01 11:00 UTC" in log
+            assert "Payment received: 2026-08-01 05:00 CST" in log
             assert "First access occurred 1h 00m after payment." in log
 
     def test_time_to_first_use_is_omitted_without_a_payment_event(self, app, purchase):

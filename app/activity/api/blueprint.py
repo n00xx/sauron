@@ -54,6 +54,7 @@ except ImportError:
 
 
 from app.activity.domain.models import ActivityQuery
+from app.local_time import format_local
 from app.models import ActivitySession, ActivitySnapshot
 from app.services.activity import ActivityService
 from app.services.historical import HistoricalDataService
@@ -1223,16 +1224,14 @@ def eventos_detail(event_id: int):
 
 
 def _format_window(iso: str | None) -> str:
-    """ISO timestamp → 'YYYY-MM-DD HH:MM UTC', or the raw value if unparseable."""
+    """ISO timestamp → 'YYYY-MM-DD HH:MM CST' (Monterrey), or the raw value."""
     if not iso:
         return "?"
     try:
         parsed = datetime.fromisoformat(iso)
     except (TypeError, ValueError):
         return str(iso)
-    if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=UTC)
-    return parsed.astimezone(UTC).strftime("%Y-%m-%d %H:%M UTC")
+    return format_local(parsed)
 
 
 def _describe_unmonitored(pairs: list) -> str:

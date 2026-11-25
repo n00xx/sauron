@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 
 
+## [2026.11.5] (2026-11-25)
+
+### Changed
+
+- **Todo el panel en hora de Monterrey, sin UTC a la vista.** La zona horaria
+  vive ahora en `app/local_time.py`: America/Monterrey por defecto, sin
+  depender del `TZ` del contenedor (un host en UTC ya no trae UTC de vuelta);
+  se cambia solo con `APP_TIMEZONE`. Pasan a hora local, con etiqueta `CST`,
+  los textos que imprimian UTC a mano: enlaces y correo de restablecer
+  contraseña, pestaña Eventos de Stripe (tabla, detalle, fecha limite de
+  disputa, ultima sincronizacion), paquete de evidencia, tabla y correo de
+  prueba de Resend, API keys, passkeys y el aviso de renovacion. Las graficas
+  de actividad agrupan por dia, hora y dia de la semana de Monterrey (una
+  sesion de las 8 PM ya no cae en la barra del dia siguiente) y la cuota de
+  Resend cuenta "hoy" y "este mes" desde la medianoche local. La base de datos
+  sigue guardando UTC; no hay migracion. La API JSON y el `EndUtc` que se le
+  manda a Jellyfin siguen en UTC a proposito.
+
 ## [2026.11.4] (2026-11-13)
 
 ### Changed

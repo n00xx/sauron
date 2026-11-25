@@ -1,18 +1,10 @@
 import contextlib
-import logging
-import os
 import re
-import time
 from datetime import UTC, datetime
 
 from markupsafe import Markup, escape
 
-try:
-    from zoneinfo import ZoneInfo
-except (
-    ImportError
-):  # pragma: no cover - Python <3.9 not officially supported but handle gracefully
-    ZoneInfo = None  # type: ignore
+from app.local_time import format_local, local_tz, parse_local_datetime, to_local
 
 # Mapping of server types to their desired pastel background colours
 _SERVER_TAG_COLOURS = {
@@ -27,68 +19,7 @@ _SERVER_TAG_COLOURS = {
 _DEFAULT_COLOUR = "#E0E0E0"  # neutral grey fallback
 
 
-def _resolve_local_timezone():
-    """Determine the timezone to use for rendering timestamps."""
-    tz_name = os.environ.get("TZ")
-
-    if tz_name and hasattr(time, "tzset"):
-        with contextlib.suppress(Exception):
-            time.tzset()
-
-    if ZoneInfo is not None:
-        # First try explicit TZ environment variable
-        if tz_name:
-            try:
-                return ZoneInfo(tz_name)
-            except Exception as exc:
-                logging.debug(f"Failed to load timezone {tz_name}: {exc}")
-
-        # Fall back to system tzname if available
-        try:
-            local_name = time.tzname[0] if time.tzname else None
-            if local_name:
-                return ZoneInfo(local_name)
-        except Exception as exc:
-            logging.debug(f"Failed to load system timezone {local_name}: {exc}")
-
-    # Fallback: use the system local timezone as determined by datetime
-    try:
-        return datetime.now().astimezone().tzinfo
-    except Exception:
-        return None
-
-
-_LOCAL_TIMEZONE = _resolve_local_timezone()
-
-
-def _local_tz():
-    """The display timezone, read at call time so tests can patch the module."""
-    return _LOCAL_TIMEZONE or datetime.now().astimezone().tzinfo
-
-
-def to_local(value: datetime) -> datetime:
-    """Return *value* in the display timezone; a naive value is taken as UTC.
-
-    Every timestamp sauron stores is naive UTC, so this is the one place the
-    panel turns it into the admin's wall clock.
-    """
-    if value.tzinfo is None:
-        value = value.replace(tzinfo=UTC)
-    return value.astimezone(_local_tz())
-
-
-def parse_local_datetime(raw: str) -> datetime:
-    """Parse a form value typed in the display timezone into an aware UTC datetime.
-
-    A ``datetime-local`` input carries no offset: the admin typed their own
-    wall clock. Converting before the value reaches the model matters, because
-    SQLite's DateTime drops tzinfo without converting — an aware -06:00 value
-    would be stored as local time and read back as UTC, six hours off.
-    """
-    parsed = datetime.fromisoformat(raw)
-    if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=_local_tz())
-    return parsed.astimezone(UTC)
+__all__ = ["format_local", "local_tz", "parse_local_datetime", "to_local"]
 
 
 def _server_colour(server_type: str) -> str:
@@ -252,6 +183,11 @@ def register_filters(app):
     app.jinja_env.filters.setdefault("nl2br", nl2br)
     app.jinja_env.filters.setdefault("render_jinja", render_jinja)
     app.jinja_env.filters.setdefault("expiry_status", expiry_status)
+    app.jinja_env.filters.setdefault("local_datetime", format_local)
+
+    from app.local_time import timezone_name
+
+    app.jinja_env.globals.setdefault("app_timezone", timezone_name())
 
     # Add Python built-in functions to Jinja globals
     app.jinja_env.globals.setdefault("max", max)

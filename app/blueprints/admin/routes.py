@@ -19,6 +19,7 @@ from flask_login import login_required
 
 from app import jinja_filters
 from app.extensions import db, limiter, scaled_limit
+from app.local_time import format_local
 from app.models import (
     Identity,
     Invitation,
@@ -525,7 +526,7 @@ def user_detail(db_id: int):
         if "expires" in request.form:
             raw_expires = request.form.get("expires")
             if raw_expires:
-                # The modal shows and takes the admin's wall clock; store UTC.
+                # The modal shows and takes Monterrey wall clock; store UTC.
                 user.expires = jinja_filters.parse_local_datetime(raw_expires)
             else:
                 user.expires = None
@@ -1017,7 +1018,7 @@ def reset_password_modal(user_id: int):
         # Token exists and is valid - show it
         reset_path = f"/reset/{existing_token.code}"
         reset_url = request.url_root.rstrip("/") + reset_path
-        expires_at = existing_token.expires_at.strftime("%Y-%m-%d %H:%M UTC")
+        expires_at = format_local(existing_token.expires_at)
 
         return render_template(
             "modals/password-reset-link.html",
@@ -1066,7 +1067,7 @@ def generate_reset_link(user_id: int):
         reset_url = request.url_root.rstrip("/") + reset_path
 
         # Format expiry time
-        expires_at = token.expires_at.strftime("%Y-%m-%d %H:%M UTC")
+        expires_at = format_local(token.expires_at)
 
         return render_template(
             "modals/password-reset-link.html",
@@ -1130,7 +1131,7 @@ def email_reset_link(user_id: int):
         if token:
             base["reset_url"] = request.url_root.rstrip("/") + f"/reset/{token.code}"
             base["code"] = token.code
-            base["expires_at"] = token.expires_at.strftime("%Y-%m-%d %H:%M UTC")
+            base["expires_at"] = format_local(token.expires_at)
         return render_template("modals/password-reset-link.html", **{**base, **extra})
 
     if not token:

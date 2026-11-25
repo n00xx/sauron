@@ -422,7 +422,7 @@ function viewSessionDetails(sessionId) {
             ].filter(Boolean);
 
             const startedAt = data.started_at
-                ? new Date(data.started_at).toLocaleString()
+                ? new Date(/Z$|[+-]\d\d:\d\d$/.test(data.started_at) ? data.started_at : data.started_at + 'Z').toLocaleString(undefined, { timeZone: '{{ app_timezone }}' })
                 : '{{ _("Unknown") }}';
 
             const modalContent = `
