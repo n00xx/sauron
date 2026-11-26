@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 
 
+## [2026.11.6] (2026-11-26)
+
+### Changed
+
+- **TV en vivo encendida por defecto en las invitaciones nuevas.** En el modal
+  "Create Invitation", el interruptor "Allow Live TV Access" de Jellyfin sale
+  marcado, como ya pasaba con el audio que requiere transcodificacion; quien lo
+  apaga crea cuentas sin TV en vivo. La API (`POST /api/invitations`) tambien
+  lo da por hecho si no se manda `allow_live_tv`. Las cuentas existentes y las
+  invitaciones ya creadas no cambian.
+
 ## [2026.11.5] (2026-11-25)
 
 ### Changed

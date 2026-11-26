@@ -1563,7 +1563,7 @@ class InvitationsListResource(Resource):
                         str(lid) for lid in data.get("library_ids", [])
                     ],  # Convert to strings
                     "allow_downloads": data.get("allow_downloads", False),
-                    "allow_live_tv": data.get("allow_live_tv", False),
+                    "allow_live_tv": data.get("allow_live_tv", True),
                     "allow_mobile_uploads": data.get("allow_mobile_uploads", False),
                     # Jellyfin transcoding toggles default ON (parity with the
                     # Create Invitation modal, which renders them checked).

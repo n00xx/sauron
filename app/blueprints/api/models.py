@@ -258,7 +258,7 @@ invitation_create_request = api.model(
             description="Allow user downloads", default=False
         ),
         "allow_live_tv": fields.Boolean(
-            description="Allow live TV access", default=False
+            description="Allow live TV access", default=True
         ),
         "allow_mobile_uploads": fields.Boolean(
             description="Allow mobile uploads", default=False
