@@ -103,7 +103,8 @@ PLAYLISTS_COLLECTION_TYPE = "playlists"
 # invitation may name a subset, but Music is part of every membership. Matched
 # on CollectionType for the same reason as Playlists: the name is localised.
 # Playlists need no permission of their own in Jellyfin (any account can create
-# them); what an account needs is to see the songs, which this grants.
+# them); what an account needs is to see the songs, which this grants. Coming
+# off the renewal screen adds it too, since older snapshots predate it.
 MUSIC_COLLECTION_TYPE = "music"
 
 # ── Renewal screen ───────────────────────────────────────────────────────────
@@ -137,6 +138,16 @@ RESTRICTED_POLICY_FIELDS = (
 
 def _is_renewal_library(folder: dict) -> bool:
     return folder.get("Name") == RENEWAL_LIBRARY_NAME
+
+
+def _with_music(folder_ids: list[str], folders: list[dict]) -> list[str]:
+    """``folder_ids`` plus every music library not already in it, in that order."""
+    return folder_ids + [
+        folder["Id"]
+        for folder in folders
+        if (folder.get("CollectionType") or "").lower() == MUSIC_COLLECTION_TYPE
+        and folder["Id"] not in folder_ids
+    ]
 
 
 def _grantable_folder_ids(folders: list[dict]) -> list[str]:
@@ -714,6 +725,12 @@ class JellyfinClient(RestApiMixin):
                     user_id,
                     "the invitation's libraries" if planned else "every library",
                 )
+            if not restored.get("EnableAllFolders"):
+                # A snapshot taken before Music was granted to every member
+                # would otherwise bring a renewing member back without it.
+                restored["EnabledFolders"] = _with_music(
+                    restored["EnabledFolders"], folders
+                )
             policy.update(restored, IsDisabled=False)
             self.post(f"/Users/{user_id}/Policy", json=policy)
             return True
@@ -1141,12 +1158,7 @@ class JellyfinClient(RestApiMixin):
         excluded_playlists = [fid for fid in folder_ids if fid in playlist_ids]
         folder_ids = [fid for fid in folder_ids if fid not in playlist_ids]
         if folder_ids:
-            folder_ids = folder_ids + [
-                item["Id"]
-                for item in items
-                if (item.get("CollectionType") or "").lower() == MUSIC_COLLECTION_TYPE
-                and item["Id"] not in folder_ids
-            ]
+            folder_ids = _with_music(folder_ids, items)
 
         if excluded_playlists:
             log.info(

@@ -72,3 +72,65 @@ def test_all_libraries_request_still_grants_everything():
 
     assert policy["EnableAllFolders"] is True
     assert policy["EnabledFolders"] == []
+
+
+# ── Coming off the renewal screen ───────────────────────────────────────────
+# A member restricted before 2026.12.1 has a snapshot without Music; renewing
+# must not bring them back to an account that lacks it.
+
+from tests.test_renewal_screen_client import (  # noqa: E402
+    FOLDERS,
+    _client,
+    _FakeJellyfin,
+    _restricted,
+    _snapshot,
+)
+
+FOLDERS_WITH_MUSIC_AND_RENEWAL = [
+    *FOLDERS,
+    {"Id": "musica", "Name": "Música", "CollectionType": "music"},
+]
+
+
+def test_renewing_adds_music_to_a_snapshot_without_it():
+    fake = _FakeJellyfin(_restricted(), folders=FOLDERS_WITH_MUSIC_AND_RENEWAL)
+
+    assert _client(fake).unrestrict_user("jf-1", _snapshot()) is True
+
+    assert fake.policy["EnableAllFolders"] is False
+    assert fake.policy["EnabledFolders"] == ["pelis", "series", "cols", "musica"]
+
+
+def test_renewing_keeps_music_once():
+    fake = _FakeJellyfin(_restricted(), folders=FOLDERS_WITH_MUSIC_AND_RENEWAL)
+
+    _client(fake).unrestrict_user("jf-1", _snapshot(EnabledFolders=["pelis", "musica"]))
+
+    assert fake.policy["EnabledFolders"] == ["pelis", "musica"]
+
+
+def test_renewing_an_all_libraries_snapshot_stays_all_libraries():
+    fake = _FakeJellyfin(_restricted(), folders=FOLDERS_WITH_MUSIC_AND_RENEWAL)
+
+    _client(fake).unrestrict_user(
+        "jf-1", _snapshot(EnableAllFolders=True, EnabledFolders=[])
+    )
+
+    assert fake.policy["EnableAllFolders"] is True
+    assert fake.policy["EnabledFolders"] == []
+
+
+def test_renewing_without_a_snapshot_and_invitation_list_adds_music():
+    fake = _FakeJellyfin(_restricted(), folders=FOLDERS_WITH_MUSIC_AND_RENEWAL)
+
+    _client(fake).unrestrict_user("jf-1", None, fallback_folders=["pelis"])
+
+    assert fake.policy["EnabledFolders"] == ["pelis", "musica"]
+
+
+def test_renewing_on_a_server_without_music_is_unchanged():
+    fake = _FakeJellyfin(_restricted())
+
+    _client(fake).unrestrict_user("jf-1", _snapshot())
+
+    assert fake.policy["EnabledFolders"] == ["pelis", "series", "cols"]

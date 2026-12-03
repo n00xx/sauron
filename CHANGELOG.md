@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 
 
+## [2026.12.2] (2026-12-03)
+
+### Fixed
+
+- **Quien renueva desde la pantalla de renovacion vuelve con Musica.** Al
+  salir de "Membresia vencida", sauron devolvia las bibliotecas guardadas
+  cuando la cuenta vencio, que en los socios anteriores a 2026.12.1 no
+  incluian Musica. Ahora le agrega toda biblioteca de musica al restaurar,
+  salvo que la cuenta tenga "todas las bibliotecas".
+
 ## [2026.12.1] (2026-12-02)
 
 ### Changed
