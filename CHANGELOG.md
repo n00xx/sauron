@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 
 
+## [2026.12.1] (2026-12-02)
+
+### Changed
+
+- **Música para todas las cuentas nuevas de Jellyfin.** Al crear la cuenta,
+  sauron agrega cada biblioteca de música del servidor (por `CollectionType`
+  "music", no por el nombre) a las bibliotecas de la invitacion, aunque la
+  invitacion no la incluya o la biblioteca este desmarcada en los ajustes del
+  servidor. Con eso el socio puede armar sus propias playlists: Jellyfin no
+  tiene un permiso aparte para crearlas, solo hace falta poder ver las
+  canciones. Una invitacion "todas las bibliotecas" ya la incluia. Las cuentas
+  existentes no cambian.
+
 ## [2026.11.6] (2026-11-26)
 
 ### Changed

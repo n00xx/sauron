@@ -97,6 +97,15 @@ ROKU_HOME_SECTION_COUNT = 8
 # own a guarantee — that part lives in Jellyfin's own configuration.
 PLAYLISTS_COLLECTION_TYPE = "playlists"
 
+# ── Music library ────────────────────────────────────────────────────────────
+# Every new account gets every music library, on top of whatever the invitation
+# lists: neexy sends only the libraries enabled in sauron, and an admin's
+# invitation may name a subset, but Music is part of every membership. Matched
+# on CollectionType for the same reason as Playlists: the name is localised.
+# Playlists need no permission of their own in Jellyfin (any account can create
+# them); what an account needs is to see the songs, which this grants.
+MUSIC_COLLECTION_TYPE = "music"
+
 # ── Renewal screen ───────────────────────────────────────────────────────────
 # A lapsed account on the renewal screen keeps its sign-in but sees only this
 # library: empty, its artwork the "Membresía vencida" card with the renewal QR
@@ -1131,6 +1140,13 @@ class JellyfinClient(RestApiMixin):
 
         excluded_playlists = [fid for fid in folder_ids if fid in playlist_ids]
         folder_ids = [fid for fid in folder_ids if fid not in playlist_ids]
+        if folder_ids:
+            folder_ids = folder_ids + [
+                item["Id"]
+                for item in items
+                if (item.get("CollectionType") or "").lower() == MUSIC_COLLECTION_TYPE
+                and item["Id"] not in folder_ids
+            ]
 
         if excluded_playlists:
             log.info(
