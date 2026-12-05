@@ -191,6 +191,9 @@ QC_VERSION = "1.0.0"
 # their phone with the code already on screen, and the code itself expires in
 # minutes. Waiting a full minute on a hung server helps nobody.
 QC_TIMEOUT_SECONDS = 15
+# Lower-cased fragment of Jellyfin's SecurityException when an account is
+# already on all the sessions its MaxActiveSessions allows.
+SESSION_LIMIT_MESSAGE = "maximum number of sessions"
 
 # Much shorter, and deliberately so. The availability probe runs while RENDERING
 # the wizard page — the first thing a buyer sees after paying — so a slow
@@ -954,8 +957,9 @@ class JellyfinClient(RestApiMixin):
 
         Returns ``(ok, reason)`` where reason is None on success and otherwise
         one of ``expired`` (the code is unknown, mistyped or timed out),
-        ``disabled`` (Quick Connect is off), ``forbidden`` (the API key may no
-        longer authorise on behalf of others — see the version risk in the
+        ``disabled`` (Quick Connect is off), ``device_limit`` (the account is
+        already signed in on every device its plan allows), ``forbidden`` (the
+        API key may no longer authorise on behalf of others — see the version risk in the
         Quick Connect tests) or ``error``.
         """
         if self.url is None:
@@ -979,6 +983,12 @@ class JellyfinClient(RestApiMixin):
         if response.status_code == 404:
             return False, "expired"
         if response.status_code in (401, 403):
+            if self._quick_connect_hit_device_limit(response, jellyfin_user_id):
+                structlog.get_logger().info(
+                    "Jellyfin refused a Quick Connect authorisation: the account "
+                    "is already on every device its plan allows."
+                )
+                return False, "device_limit"
             structlog.get_logger().error(
                 "Jellyfin refused a Quick Connect authorisation (HTTP %s). The API "
                 "key may no longer be allowed to authorise on behalf of a user.",
@@ -997,6 +1007,35 @@ class JellyfinClient(RestApiMixin):
         if response.text.strip().lower() != "true":
             return False, "expired"
         return True, None
+
+    def _quick_connect_hit_device_limit(self, response, jellyfin_user_id: str) -> bool:
+        """Was this 401/403 the account's device limit, not the API key?
+
+        Jellyfin authorises a Quick Connect code by opening a session for the
+        user, so a full plan answers 403 ("User is at their maximum number of
+        sessions") exactly like a key that lost the right to authorise. Seen
+        on 2026-12-05 with a 1-device plan already watching on the web.
+
+        The body is the cheap signal; the live limit against the user's active
+        sessions (the ones Jellyfin counts) covers a body that says nothing.
+        Any doubt answers False, so a real key problem keeps its loud log.
+        """
+        if SESSION_LIMIT_MESSAGE in (response.text or "").lower():
+            return True
+        limit = self.get_max_active_sessions(jellyfin_user_id)
+        if not limit:  # None = unknown, 0 = unlimited
+            return False
+        try:
+            sessions = self.get("/Sessions").json() or []
+        except Exception as e:
+            structlog.get_logger().warning(f"Could not list Jellyfin sessions: {e}")
+            return False
+        active = [
+            s
+            for s in sessions
+            if s.get("UserId") == jellyfin_user_id and s.get("IsActive", True)
+        ]
+        return len(active) >= limit
 
     def set_max_active_sessions(self, user_id: str, max_sessions: int) -> bool:
         """Set `MaxActiveSessions` on an EXISTING Jellyfin user.

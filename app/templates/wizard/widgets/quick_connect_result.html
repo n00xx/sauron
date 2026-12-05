@@ -64,6 +64,28 @@
   </div>
 </div>
 
+{% elif state == 'device_limit' %}
+<div class="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-900/20">
+  <span class="text-xl leading-none">📵</span>
+  <div>
+    <p class="text-sm font-semibold text-amber-900 dark:text-amber-200">{{ _('All your devices are in use') }}</p>
+    <p class="mt-0.5 text-sm text-amber-800 dark:text-amber-300">
+      {% if device_limit == 1 %}
+      {{ _('Your plan is for 1 device at a time, and it is already signed in somewhere else.') }}
+      {% elif device_limit %}
+      {{ _('Your plan is for %(count)s devices at a time, and they are all signed in right now.', count=device_limit) }}
+      {% endif %}
+      {{ _('Sign out on a device you are not using, then ask this one for a new code and type it here. Trying again without signing out will not work.') }}
+    </p>
+    <a href="{{ renewal_url }}"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="mt-3 inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow hover:bg-primary_hover focus:outline-none focus:ring-4 focus:ring-primary/40">
+      {{ _('Switch to a plan with more devices') }}
+    </a>
+  </div>
+</div>
+
 {% elif state == 'no_session' %}
 <div class="flex items-start gap-3 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800">
   <span class="text-xl leading-none">🔒</span>

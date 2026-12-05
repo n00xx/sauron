@@ -1028,6 +1028,16 @@ def quick_connect():
         response.headers[QC_CONNECTED_HEADER] = "1"
         return response
 
+    if reason == "device_limit":
+        # The plan is full, which is the product working: say so, or the buyer
+        # keeps retrying the generic "try once more" (incident 2026-12-05).
+        return render_template(
+            "wizard/widgets/quick_connect_result.html",
+            state="device_limit",
+            device_limit=client.get_max_active_sessions(user.token),
+            renewal_url=RENEWAL_URL,
+        )
+
     return render_template(
         "wizard/widgets/quick_connect_result.html",
         state="expired" if reason == "expired" else "error",

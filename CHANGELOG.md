@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 
 
+## [2026.12.3] (2026-12-05)
+
+### Fixed
+
+- **Quick Connect dice cuando el plan ya está lleno.** Jellyfin autoriza un
+  código abriendo una sesión, así que una cuenta en su límite de dispositivos
+  recibía 403 y sauron lo leía como "la API key ya no puede autorizar": el
+  socio veía "No pudimos conectar tu dispositivo. Inténtalo otra vez" y
+  reintentaba sin fin (Havg1908, 2026-12-05: plan de 1 viendo en Moonfin Web,
+  ~10 intentos y la alerta "Sincronización trabada" de la tienda). Ahora, si el
+  403 trae "maximum number of sessions" o la cuenta tiene tantas sesiones
+  activas como su límite, ve "Ya tienes todos tus dispositivos en uso", cuántos
+  permite su plan, que cierre sesión en uno y un botón para cambiar de plan. No
+  se amplía el límite como en "Validar cuenta": el dispositivo nuevo se quedaría
+  con su token. Cualquier otro 401/403 sigue con su error ruidoso en el log.
+  Medido en tv.neexy.net con una cuenta desechable de 1 dispositivo: el 403
+  solo dice "Error processing request.", así que lo que decide es contar las
+  sesiones activas; con un lugar libre el mismo código conecta.
+
 ## [2026.12.2] (2026-12-03)
 
 ### Fixed
