@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 
 
+## [2026.12.4] (2026-12-05)
+
+### Changed
+
+- **El aviso de Quick Connect con el plan lleno empieza por la solución.** El
+  título pasa de "Ya tienes todos tus dispositivos en uso" a "Cierra sesión en
+  otro dispositivo para conectar este", porque el título es lo que se lee; el
+  texto dice cuántos dispositivos permite el plan y que pida un código nuevo
+  después de cerrar sesión.
+
 ## [2026.12.3] (2026-12-05)
 
 ### Fixed

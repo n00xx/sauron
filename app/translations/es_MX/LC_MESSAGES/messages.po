@@ -400,8 +400,8 @@ msgstr "No pudimos conectar tu dispositivo"
 msgid "Try once more. If it keeps failing, sign in with your username and password."
 msgstr "Inténtalo otra vez. Si sigue fallando, entra con tu usuario y contraseña."
 
-msgid "All your devices are in use"
-msgstr "Ya tienes todos tus dispositivos en uso"
+msgid "Sign out on another device to connect this one"
+msgstr "Cierra sesión en otro dispositivo para conectar este"
 
 msgid "Your plan is for 1 device at a time, and it is already signed in somewhere else."
 msgstr "Tu plan es de 1 dispositivo a la vez y ya está conectado en otro lado."
@@ -409,8 +409,8 @@ msgstr "Tu plan es de 1 dispositivo a la vez y ya está conectado en otro lado."
 msgid "Your plan is for %(count)s devices at a time, and they are all signed in right now."
 msgstr "Tu plan es de %(count)s dispositivos a la vez y ahora mismo están todos conectados."
 
-msgid "Sign out on a device you are not using, then ask this one for a new code and type it here. Trying again without signing out will not work."
-msgstr "Cierra sesión en un dispositivo que no estés usando, pide un código nuevo en este y escríbelo aquí. Volver a intentar sin cerrar sesión no va a funcionar."
+msgid "Then ask this device for a new code and type it here. Until you sign out somewhere, trying again will not work."
+msgstr "Después pide un código nuevo en este dispositivo y escríbelo aquí. Mientras no cierres sesión en otro, volver a intentar no va a funcionar."
 
 msgid "Switch to a plan with more devices"
 msgstr "Cambiar a un plan con más dispositivos"

@@ -68,14 +68,14 @@
 <div class="flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-900/20">
   <span class="text-xl leading-none">📵</span>
   <div>
-    <p class="text-sm font-semibold text-amber-900 dark:text-amber-200">{{ _('All your devices are in use') }}</p>
+    <p class="text-sm font-semibold text-amber-900 dark:text-amber-200">{{ _('Sign out on another device to connect this one') }}</p>
     <p class="mt-0.5 text-sm text-amber-800 dark:text-amber-300">
       {% if device_limit == 1 %}
       {{ _('Your plan is for 1 device at a time, and it is already signed in somewhere else.') }}
       {% elif device_limit %}
       {{ _('Your plan is for %(count)s devices at a time, and they are all signed in right now.', count=device_limit) }}
       {% endif %}
-      {{ _('Sign out on a device you are not using, then ask this one for a new code and type it here. Trying again without signing out will not work.') }}
+      {{ _('Then ask this device for a new code and type it here. Until you sign out somewhere, trying again will not work.') }}
     </p>
     <a href="{{ renewal_url }}"
        target="_blank"

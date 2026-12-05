@@ -165,14 +165,14 @@ def test_device_limit_tells_the_buyer_their_plan_is_full(
     body = response.data.decode()
 
     assert response.status_code == 200
-    assert "Ya tienes todos tus dispositivos en uso" in body
+    assert "Cierra sesi\u00f3n en otro dispositivo para conectar este" in body
     assert "Tu plan es de 1 dispositivo a la vez" in body
-    assert "Cierra sesión" in body
+    assert "pide un código nuevo en este dispositivo" in body
     assert RENEWAL_URL.replace("&", "&amp;") in body
     # Not the generic "try once more", which is what kept her retrying.
     assert "No pudimos conectar tu dispositivo" not in body
     assert "Try once more" not in body
-    assert "All your devices are in use" not in body
+    assert "Sign out on another device" not in body
 
 
 def test_device_limit_counts_in_plural(client, provisioned_user, monkeypatch):
@@ -186,5 +186,5 @@ def test_device_limit_without_a_known_limit_still_explains(
 ):
     body = _post_code(client, provisioned_user, monkeypatch, limit=None).data.decode()
 
-    assert "Ya tienes todos tus dispositivos en uso" in body
+    assert "Cierra sesi\u00f3n en otro dispositivo para conectar este" in body
     assert "Tu plan es de" not in body
